@@ -12,7 +12,7 @@ A private transition tracker for trans women. It runs entirely in your browser.
 
 There are no accounts, analytics or ads. Entries are saved in your browser's local storage and are never sent anywhere. They aren't encrypted on the device.
 
-The app makes one outside request: opening Finance asks Coinbase's public price endpoint for the bitcoin price in your currency. GitHub Pages hosts the files and can see visits.
+The app makes one outside request: opening Finance asks Coinbase's public price endpoint, or CoinGecko's if that fails, for the bitcoin price in your currency. GitHub Pages hosts the files and can see visits.
 
 Clearing your browser data erases your timeline. Use **Customize → Create a token** to back it up or move it to another device.
 

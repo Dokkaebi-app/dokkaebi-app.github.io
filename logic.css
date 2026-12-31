@@ -1,0 +1,48 @@
+/* Theme: Logic Bomb. Everything here applies only while html has data-look="logic". */
+@font-face{font-family:Saira;src:url(fonts/saira-latin-wght-normal.woff2) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'Saira Condensed';src:url(fonts/saira-condensed-latin-700-normal.woff2) format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:'Saira Condensed';src:url(fonts/saira-condensed-latin-800-normal.woff2) format('woff2');font-weight:800;font-display:swap}
+/* Black Han Sans, cut down to the characters this theme uses and renamed as its licence asks */
+@font-face{font-family:DokkaebiHangul;src:url(fonts/hangul-subset.woff2) format('woff2');font-display:swap}
+html[data-look=logic]{--bg:#0c0f10;--on:#0c0f10;--heroink:#0c0f10;--field:#1b2022;--line:#2b3437;--cut:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);--han:DokkaebiHangul,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif}
+[data-look=logic] body{font-family:Saira,Figtree,system-ui,sans-serif;font-weight:500;padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+[data-look=logic] :is(h1,h2,h3,#big,.dose strong,.meas strong){font-family:'Saira Condensed',Saira,sans-serif;font-weight:700}
+[data-look=logic] h2{font-size:30px}[data-look=logic] h3{font-size:21px}
+[data-look=logic] :is(button,input,select,textarea,dialog,#toast,.pick label){border-radius:0}[data-look=logic] [style*="border-radius:14px"]{border-radius:0!important}
+[data-look=logic] :is(button:not(.txt,.line,.row),.dose){clip-path:var(--cut)}[data-look=logic] button:focus-visible{clip-path:none}
+[data-look=logic] :is(nav button,.seg button){clip-path:none}[data-look=logic] .seg{border-radius:0}[data-look=logic] .seg [aria-pressed=true]{background:var(--hero);color:var(--heroink)}
+[data-look=logic] nav button[aria-current=page]{background:none}
+/* Korean that goes with each heading: decoration, so it's hidden from screen readers where that's supported */
+[data-look=logic] :is(h2,#ko,nav button,.dose.on strong)::after{font-family:var(--han);font-weight:400;line-height:1}
+[data-look=logic] h2[data-ko]::after{content:attr(data-ko);content:attr(data-ko) / "";margin-left:12px;font-size:.78em;color:var(--start);white-space:nowrap}
+[data-look=logic] nav button{min-height:52px;padding-block:6px;line-height:1.2}[data-look=logic] nav button::after{display:block;font-size:14px;margin-top:3px}
+[data-look=logic] nav [data-v=home]::after{content:'홈';content:'홈' / ""}[data-look=logic] nav [data-v=timeline]::after{content:'변화';content:'변화' / ""}[data-look=logic] nav [data-v=plan]::after{content:'계획';content:'계획' / ""}[data-look=logic] nav [data-v=journal]::after{content:'일기';content:'일기' / ""}[data-look=logic] nav [data-v=finance]::after{content:'비용';content:'비용' / ""}
+[data-look=logic] nav{background:#15191b}[data-look=logic] #pill{height:52px;border-radius:0;clip-path:var(--cut)}
+/* header */
+[data-look=logic] header{position:relative;overflow:hidden}[data-look=logic] header .wrap{position:relative}[data-look=logic] header.small #big{font-weight:800;font-size:38px}
+[data-look=logic] #scene{display:block;position:absolute;inset:0;pointer-events:none;color:#96a4a7;font-family:var(--han)}
+#scene .slash{position:absolute;top:0;height:100%;width:190px;fill:#aeb9bb}#scene .slash.r{right:0;transform:scaleX(-1)}
+#scene .word{position:absolute;right:max(14px,calc(50% - 500px));top:52px;font-size:92px;line-height:1;white-space:nowrap}
+#scene .name{position:absolute;left:max(118px,calc(50% - 384px));top:78px;font-size:78px;line-height:.93;width:1em;word-break:break-all}
+#scene .phone{position:absolute;right:max(-26px,calc(50% - 480px));top:58px;height:286px}#scene .phone text{font-family:var(--han)}
+header:not(.arch) #scene :is(.name,.phone){display:none}header.arch #scene .word{display:none}
+[data-look=logic] #ko{font-family:var(--han);font-size:23px;line-height:1;margin-top:10px}#ko{display:none}[data-look=logic] #ko:not(:empty){display:block}[data-look=logic] header.small #ko{font-size:20px;margin-top:6px}
+[data-look=logic] header.arch{padding-bottom:0}[data-look=logic] header.arch #sub{display:none}
+[data-look=logic] header.arch #big{font-weight:800;font-size:60px;line-height:.92;max-width:200px;margin:22px 0 0}[data-look=logic] header.arch #big .n{display:block;font-size:150px;line-height:.8;margin:6px 0 16px -4px}[data-look=logic] header.arch #big .u{display:block;font-size:34px;font-weight:700;line-height:.9}
+[data-look=logic] #way.bits{height:auto;margin:18px 0 0;padding:14px 0 12px;background:var(--bg);box-shadow:0 0 0 100vmax var(--bg);clip-path:inset(0 -100vmax);color:var(--ink);display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:4px;font-weight:600}
+[data-look=logic] #way.bits i{position:static;height:14px;border-radius:0;width:auto}[data-look=logic] #way.bits p{grid-column:1/-1;display:flex;justify-content:space-between;margin-top:5px}
+/* cards and charts */
+[data-look=logic] .ring{flex:none}[data-look=logic] .dose>span:first-of-type{flex:1}[data-look=logic] .dose b{font:700 24px/1.1 'Saira Condensed',Saira,sans-serif}
+[data-look=logic] .hit{position:relative;margin:10px 5px 0}[data-look=logic] .hit::before,[data-look=logic] .hit::after{content:'';position:absolute;inset:4px 4px -5px -5px;background:var(--start);clip-path:var(--cut)}[data-look=logic] .hit::after{inset:-4px -5px 5px 4px;background:var(--full)}[data-look=logic] .hit .dose{position:relative;z-index:1;margin:0}
+[data-look=logic] .dose.on strong::after{content:'오늘';content:'오늘' / "";display:block;font-size:34px;color:#c92536;margin-top:2px}
+[data-look=logic] .tr{border:0}[data-look=logic] .tr::before{content:'';position:absolute;inset:50% 0 auto;height:14px;margin-top:-7px;background:#1d2325}
+[data-look=logic] .tr :is(.a,.f){top:50%;height:14px;margin-top:-7px;border-radius:0;transform:skewX(-20deg)}[data-look=logic] .tr .c{display:none}[data-look=logic] .tr .d{top:50%;margin-top:-6px;border-radius:0}[data-look=logic] .tr .now{width:3px;height:24px;top:50%;margin-top:-12px;box-shadow:0 0 0 2px var(--bg)}
+[data-look=logic] .key i{border-radius:0;transform:skewX(-20deg)}
+[data-look=logic] .total{background:var(--hero);color:var(--heroink);padding:20px 20px 18px;margin-bottom:16px;clip-path:var(--cut);font-weight:600}[data-look=logic] .total h2{font-size:clamp(38px,11vw,64px);font-weight:800;line-height:.95;text-shadow:-4px 2px 0 var(--start),4px -2px 0 #4a86de}[data-look=logic] .total h2::after{display:none}
+[data-look=logic] .cells{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:4px;padding:0 5px;margin:12px 0 4px}[data-look=logic] .cells i{height:34px;background:var(--line);transform:skewX(-10deg)}[data-look=logic] .cells i.on{background:var(--hero)}
+@media(max-width:350px){[data-look=logic] #scene .name{display:none}}
+html[data-look=logic] .dose{border-radius:0}html[data-look=logic] .key span:last-child i[style*="width:2px"]{transform:none}
+html[data-look=logic] #scene .phone{overflow:visible;height:272px;top:62px;right:max(-10px,calc(50% - 480px))}
+html[data-look=logic] #way.bits{margin-bottom:-1px}html[data-look=logic] .total h2{font-size:clamp(30px,9vw,60px)}
+html[data-look=logic] header.arch #big .n.wide{font-size:118px;margin:20px 0 28px -3px}
+html[data-look=logic] header.arch #big{min-height:166px}html[data-look=logic] header:not(:has(.n)) #scene .name{display:none}

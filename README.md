@@ -36,4 +36,4 @@ Starter timings come from the [WPATH Standards of Care, version 8](https://pmc.n
 
 ## Credits
 
-Fonts: Figtree, Gabarito, Baloo 2 and Nunito, under the SIL Open Font License (see `fonts/`).
+Fonts: Figtree, Gabarito, Baloo 2, Nunito, Saira, Saira Condensed and a cut-down, renamed Black Han Sans, under the SIL Open Font License (see `fonts/`).

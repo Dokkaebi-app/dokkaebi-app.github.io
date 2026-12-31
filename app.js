@@ -1,6 +1,6 @@
 'use strict';
 // Raise this together with CACHE in sw.js on every update
-const VERSION=12;
+const VERSION=13;
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const pad=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),today=()=>iso(new Date());
 const D=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
@@ -92,7 +92,8 @@ const due=p=>p.date||(set().start&&p.month!=null?addM(set().start,p.month):'');
 const pos=p=>p.date?(set().start?gap(set().start,p.date)/30.4375:null):p.month;
 
 function head(){const s=set(),n=now();$('cust').hidden=!s;$('cust').toggleAttribute('aria-current',false);if(view==='customize')$('cust').setAttribute('aria-current','page');document.querySelector('header').className=s&&view!=='home'?'small':'';$('way').hidden=true;
- $('appname').textContent=view==='home'&&s?.pref?'Hi, '+s.pref:s?.name&&!['My timeline','Dokkaebi'].includes(s.name)?s.name:s?.pref?s.pref+'’s timeline':'Dokkaebi';
+ $('mark').hidden=!s||view!=='home';$('mark').textContent='Dokkaebi v'+VERSION;
+ $('appname').textContent=view==='home'&&s?.pref?'Hi, '+s.pref:s?.name&&!['My timeline','Dokkaebi'].includes(s.name)?s.name:s?.pref?s.pref+'’s timeline':s&&view==='home'?'Hi there':'Dokkaebi';
  if(!s){$('big').textContent='Welcome';$('sub').textContent='Pick a starting point. You can change, add or remove everything later.';return}
  if(n==null){$('big').textContent='Planning';$('sub').textContent='Add a start date in Customize when you have one.';return}
  if(n<0){const d=-gap(s.start,today());$('big').textContent=d+(d===1?' day':' days');$('sub').textContent='until your start date, '+nice(s.start)+'.';return}

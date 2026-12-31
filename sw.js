@@ -1,6 +1,6 @@
 // Keeps a copy of the app's own files so it opens offline. It never stores what you enter.
 // Files are fetched fresh when online, so an update shows up on the next open.
-const CACHE = 'dokkaebi-3';
+const CACHE = 'dokkaebi-4';
 const FILES = ['./', 'app.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-180.png', 'icons/icon-192.png',
   'fonts/figtree-latin-wght-normal.woff2', 'fonts/figtree-latin-ext-wght-normal.woff2', 'fonts/gabarito-latin-wght-normal.woff2'];
 

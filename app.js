@@ -1,4 +1,6 @@
 'use strict';
+// Raise this together with CACHE in sw.js on every update
+const VERSION=12;
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const pad=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),today=()=>iso(new Date());
 const D=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
@@ -74,7 +76,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify([...items.values()])
 function put(x){items.set(x.id,x);save()}
 function del(id){items.delete(id);save()}
 
-let tt;function toast(m,undo){clearTimeout(tt);const t=$('toast');t.textContent=m;if(undo){const b=document.createElement('button');b.textContent='Undo';b.onclick=()=>{undo();t.hidden=true;render()};t.append(b)}t.hidden=false;tt=setTimeout(()=>t.hidden=true,6500)}
+let tt;function toast(m,undo,label='Undo'){clearTimeout(tt);const t=$('toast');t.textContent=m;if(undo){const b=document.createElement('button');b.textContent=label;b.onclick=()=>{undo();t.hidden=true;render()};t.append(b)}t.hidden=false;tt=setTimeout(()=>t.hidden=true,6500)}
 const now=()=>{const s=set()?.start;return s?gap(s,today())/30.4375:null};
 const ago=n=>n<1?'less than a month':Math.round(n)===1?'1 month':n<24?Math.round(n)+' months':(Math.round(n/6)/2)+' years';
 const span=(a,b)=>{const y=a>=12&&(b==null||b>=12),f=n=>y?+(n/12).toFixed(1):n,u=y?'years':'months',o=f(b??a)===1?u.slice(0,-1):u;return b==null?'after '+f(a)+' '+o:a===b?'around '+f(a)+' '+o:f(a)+'–'+f(b)+' '+o};
@@ -115,7 +117,7 @@ async function unpack(text,pass){const t=text.trim();if(t[0]==='[')return JSON.p
  if(m[1]==='z'){if(!self.DecompressionStream)throw'This browser is too old to read the token. Update it and try again.';u=await pipe(u,new DecompressionStream('deflate-raw'))}
  return JSON.parse(new TextDecoder().decode(u))}
 // Imported data is rebuilt field by field, so only known fields of the right type get in
-const SHAPE={settings:{t:'name pref care cur btcCur btcSrc btcFrom',d:'start btcAt backupAt',n:'btc btcTs'},marker:{t:'name note got near',d:'seen',n:'on0 on1 max0 max1'},plan:{t:'name type group how form site dose unit per day day2 note',d:'date started ended',n:'month amt conc n'},entry:{t:'text',d:'date'},listing:{t:'name med seller url stock use note buyU',d:'checked haveAt',n:'price count str have buyN buyQ'},cost:{t:'name every seller url buyU note',n:'amount buyN buyQ'}};
+const SHAPE={settings:{t:'name pref care cur btcCur btcSrc btcFrom motion',d:'start btcAt backupAt',n:'btc btcTs'},marker:{t:'name note got near',d:'seen',n:'on0 on1 max0 max1'},plan:{t:'name type group how form site dose unit per day day2 note',d:'date started ended',n:'month amt conc n'},entry:{t:'text',d:'date'},listing:{t:'name med seller url stock use note buyU',d:'checked haveAt',n:'price count str have buyN buyQ'},cost:{t:'name every seller url buyU note',n:'amount buyN buyQ'}};
 const ID=/^[\w-]{1,60}$/;
 function clean(a){if(!Array.isArray(a)||!a.some(i=>i?.id==='settings'&&i.kind==='settings'))throw 0;return a.map(i=>{const h=Object.hasOwn(SHAPE,i?.kind)&&SHAPE[i.kind];if(!h||!ID.test(i.id)||(i.id==='settings')!==(i.kind==='settings'))throw 0;const o={id:i.id,kind:i.kind},w=k=>(h[k]||'').split(' ').filter(Boolean);
  for(const k of w('t'))if(typeof i[k]==='string')o[k]=i[k].slice(0,20000);else if(k==='name')o[k]='';
@@ -222,11 +224,12 @@ journal(){const es=of('entry').sort((a,b)=>b.date.localeCompare(a.date)||b.id.lo
  return`<div>${esc(m.name)}<strong>${last} <small>${esc(m.unit)}</small></strong><small class="soft">${v.length>1?(df>0?'+':'')+df+' since '+nice(iso(new Date(t0))):'First entry'}</small>${v.length>1?`<svg viewBox="0 0 100 44" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>`:''}</div>`}).join('');
  return`<section class="sec"><div class="bar"><h2>Journal</h2><button class="go" data-act="new" data-v="entry">New entry</button></div>${cards?`<div class="meas">${cards}</div>`:''}
  ${es.map(e=>`<article class="item"><h3>${nice(e.date)}</h3>${e.text?`<p>${esc(e.text)}</p>`:''}<p class="soft">${ms.filter(m=>e.vals?.[m.id]!=null).map(m=>esc(m.name)+' '+Number(e.vals[m.id])+' '+esc(m.unit)).join(', ')}</p><div class="bar"><button class="txt" data-act="edit" data-id="${esc(e.id)}" aria-label="Edit entry from ${nice(e.date)}">Edit</button></div></article>`).join('')||'<p class="item soft">Write how things feel, or log a measurement. Choose what you measure in Customize.</p>'}</section>`},
-customize(){const s=set();return`<section class="sec"><h2>Customize</h2><form id="setf" style="max-width:520px"><label for="s-pref">Preferred name<input id="s-pref" value="${esc(s.pref)}" maxlength="40" autocomplete="off"></label><label for="s-name">App title <small>Keep “Dokkaebi” to show your name instead</small><input id="s-name" value="${esc(s.name)}" maxlength="40"></label>${sel('s-care','How you manage your hormones',[['doc','With a doctor or clinic'],['diy','DIY']],care())}<label for="s-start">Start date <small>(leave empty if not started)</small><input id="s-start" type="date" value="${esc(s.start)}"></label>
+customize(){const s=set();return`<section class="sec"><h2>Customize</h2><form id="setf" style="max-width:520px"><label for="s-pref">Preferred name<input id="s-pref" value="${esc(s.pref)}" maxlength="40" autocomplete="off"></label><label for="s-name">App title <small>Keep “Dokkaebi” to show your name instead</small><input id="s-name" value="${esc(s.name)}" maxlength="40"></label>${sel('s-care','How you manage your hormones',[['doc','With a doctor or clinic'],['diy','DIY']],care())}${sel('s-motion','Animations',[['','Match this device ('+(calm.matches?'off':'on')+')'],['on','Always on'],['off','Always off']],s.motion||'')}<label for="s-start">Start date <small>(leave empty if not started)</small><input id="s-start" type="date" value="${esc(s.start)}"></label>
  <label for="s-meas">What you measure <small>One per line, with the unit after a comma</small><textarea id="s-meas" rows="5">${esc((s.measures||[]).map(m=>m.name+(m.unit?', '+m.unit:'')).join('\n'))}</textarea></label><div class="bar" style="margin-top:14px"><button class="go">Save changes</button></div></form></section>
  <section class="sec"><h3>Starter markers</h3><p class="soft">Adds back any you removed. Your edited ones stay as they are.</p><div class="bar" style="justify-content:flex-start;margin-top:10px"><button data-act="starter" data-v="e">Restore starter markers</button></div></section>
  <section class="sec"><h3>Move or back up</h3><p class="soft">Create a token here, then paste it into the app on your other device. It’s a copy, so later changes don’t sync. You can also keep it as a backup.</p><div class="bar" style="justify-content:flex-start;margin-top:10px"><button class="go" data-act="new" data-v="token">Create a token</button><button data-act="new" data-v="restore">Use a token</button></div><p class="soft" style="margin-top:14px"><small>Clearing this browser’s data erases your timeline, so make a backup now and then.${set().backupAt?' Last backup '+nice(set().backupAt)+'.':''}</small></p></section>
  <section class="sec"><h3>Privacy</h3><p class="soft" style="max-width:62ch">There are no accounts, trackers or ads. What you enter stays in this browser on this device, and nobody running this site can see it. It isn’t encrypted here, so anyone who can open this browser can read it. GitHub hosts the page and can see that your device visited. Opening Finance asks Coinbase, or CoinGecko if that fails, for the bitcoin price. It sends only your currency code, though they can also see that your device asked.</p>${iosNote()}</section>
+ <section class="sec"><h3>Version ${VERSION}</h3><p class="soft">Updates load when you open the app. If something looks out of date, check here.</p><div class="bar" style="justify-content:flex-start;margin-top:10px"><button data-act="update">Check for updates</button></div></section>
  <section class="sec"><button class="txt" data-act="wipe">${armed?'Tap again to erase everything for good':'Erase everything'}</button></section>`},
 setup(){const s=set(),x=g=>items.get(MID[g])||{};return`<section class="sec" style="max-width:540px"><form id="setup"><h2>${s?'What you take now':'Set up your timeline'}</h2>${s?'':'<p style="margin-top:8px">Already use this on another device? <button type="button" class="txt" data-act="new" data-v="restore">Paste a transfer token</button></p>'+iosNote()}
  ${s?'':`<label for="u-pref">Preferred name <small>What the app calls you. Optional.</small><input id="u-pref" maxlength="40" autocomplete="off"></label><p id="careh" style="font-weight:600;margin-top:20px">How are you managing your hormones?</p><div class="pick" role="radiogroup" aria-labelledby="careh"><label for="c-doc"><input type="radio" name="care" id="c-doc" value="doc" required>With a doctor or clinic</label><label for="c-diy"><input type="radio" name="care" id="c-diy" value="diy">DIY</label></div><p id="nowh" style="font-weight:600;margin-top:20px">Where are you now?</p><div class="pick" role="radiogroup" aria-labelledby="nowh"><label for="n-y"><input type="radio" name="now" id="n-y" value="y" checked>I’m taking hormones now</label><label for="n-n"><input type="radio" name="now" id="n-n" value="n">I haven’t started yet</label></div>`}
@@ -242,13 +245,15 @@ function tabs(s){const list=[['home','Home'],['timeline','Timeline'],['plan','Pl
  const on=view==='meds'?'plan':view;nav.querySelectorAll('button').forEach(b=>b.dataset.v===on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));pill()}
 function pill(){const b=$('nav').querySelector('[aria-current]'),p=$('pill');if(!p)return;p.style.opacity=b?1:0;if(b&&b.offsetWidth){const first=!p.style.width;if(first)p.style.transition='none';p.style.width=b.offsetWidth+'px';p.style.transform='translateX('+b.offsetLeft+'px)';if(first){p.offsetWidth;p.style.transition=''}}}
 new ResizeObserver(pill).observe($('nav'));
+const calm=matchMedia('(prefers-reduced-motion: reduce)'),moves=()=>{const m=set()?.motion;return m==='on'||m!=='off'&&!calm.matches};
 const ORDER=['home','timeline','plan','meds','journal','finance','customize'];
 function go(v){const from=view,head=document.querySelector('header'),h0=scrollY<8?head.offsetHeight:0;view=v;render();scrollTo(0,0);
- if(from===view||matchMedia('(prefers-reduced-motion: reduce)').matches||!$('main').animate)return;
+ if(from===view||!moves()||!$('main').animate)return;
  const dir=ORDER.indexOf(view)>ORDER.indexOf(from)?1:-1,ease='cubic-bezier(.2,.8,.2,1)';
  $('main').animate([{opacity:0,transform:'translateX('+dir*28+'px)'},{opacity:1,transform:'none'}],{duration:260,easing:ease});
  const h1=head.offsetHeight;if(h0&&h0!==h1)head.animate([{height:h0+'px',overflow:'hidden'},{height:h1+'px',overflow:'hidden'}],{duration:260,easing:ease})}
-function render(){if(view==='finance'&&care()!=='diy')view='home';head();const s=set();$('nav').className=care()==='diy'?'five':'';$('nav').hidden=!s;$('main').innerHTML=s&&view!=='meds'?V[view]():V.setup();tabs(s)}
+calm.addEventListener?.('change',()=>render());
+function render(){document.documentElement.dataset.motion=moves()?'on':'off';if(view==='finance'&&care()!=='diy')view='home';head();const s=set();$('nav').className=care()==='diy'?'five':'';$('nav').hidden=!s;$('main').innerHTML=s&&view!=='meds'?V[view]():V.setup();tabs(s)}
 
 const F=(k,l,v,t='text',h='',x='')=>`<label for="f-${k}">${l}${h?` <small>${h}</small>`:''}${t==='area'?`<textarea id="f-${k}" ${x}>${esc(v)}</textarea>`:`<input id="f-${k}" type="${t}" value="${esc(v)}" ${t==='number'?'step="any" inputmode="decimal"':''} ${x}>`}</label>`;
 function open(kind,id,vals,what){const x=id?items.get(id):{};if(id&&!x)return;form={kind,id:id||''};const T={marker:'marker',plan:'plan item',entry:'entry',listing:'listing',cost:'cost'}[kind];let h=`<h2 id="dlgh">${kind==='restore'?'Use a transfer token':kind==='token'?'Create a transfer token':(id?'Edit ':'New ')+T}</h2>`;
@@ -286,10 +291,11 @@ document.addEventListener('submit',e=>{if(e.target.id==='setup'){e.preventDefaul
   put(s?{...s,start:start||s.start}:{id:'settings',kind:'settings',name:'Dokkaebi',pref:$('u-pref').value.trim(),care:care(),start,measures:ms.map(([name,unit])=>({id:uid(),name,unit}))});view=s?'plan':'home';render();scrollTo(0,0)}
  if(e.target.id==='finf'){e.preventDefault();const s=set(),btc=num($('s-btc').value),cur=$('s-cur').value,moved=cur!==(s.cur||'USD'),typed=btc!==(s.btc??null);
   put({...s,cur,...(typed?{btc,btcAt:btc==null?'':today(),btcSrc:btc==null?'':'manual',btcCur:cur}:moved?{btc:null,btcAt:'',btcSrc:''}:{})});rateMsg='';document.activeElement?.blur();render();toast('Saved');if(!typed||btc==null){rateTry=0;liveRate()}}
- if(e.target.id==='setf'){e.preventDefault();const s=set(),old=s.measures||[],used=new Set();const measures=$('s-meas').value.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const i=l.lastIndexOf(','),name=(i>0?l.slice(0,i):l).trim(),unit=i>0?l.slice(i+1).trim():'',o=old.find(m=>m.name.toLowerCase()===name.toLowerCase()&&!used.has(m.id)),id=o?.id||uid();used.add(id);return{id,name,unit}});const c=$('s-care').value;for(const x of of('plan')){const name=reword(x.name,c),note=reword(x.note,c);if(name!==x.name||note!==x.note)put({...x,name,note})}put({...s,care:c,pref:$('s-pref').value.trim(),name:$('s-name').value.trim()||'Dokkaebi',start:$('s-start').value,measures});render();toast('Changes saved')}});
+ if(e.target.id==='setf'){e.preventDefault();const s=set(),old=s.measures||[],used=new Set();const measures=$('s-meas').value.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const i=l.lastIndexOf(','),name=(i>0?l.slice(0,i):l).trim(),unit=i>0?l.slice(i+1).trim():'',o=old.find(m=>m.name.toLowerCase()===name.toLowerCase()&&!used.has(m.id)),id=o?.id||uid();used.add(id);return{id,name,unit}});const c=$('s-care').value;for(const x of of('plan')){const name=reword(x.name,c),note=reword(x.note,c);if(name!==x.name||note!==x.note)put({...x,name,note})}put({...s,care:c,motion:$('s-motion').value,pref:$('s-pref').value.trim(),name:$('s-name').value.trim()||'Dokkaebi',start:$('s-start').value,measures});render();toast('Changes saved')}});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const{act,v,id}=b.dataset;
  if(act!=='wipe')armed=false;
  if(act==='view'){go(v);if(view==='finance')liveRate()}
+ if(act==='update')checkUpdate(true);
  if(act==='rate')liveRate(true);
  if(act==='range'){range=+v;render()}
  if(act==='new')open(v);if(act==='edit')open(items.get(id).kind,id);if(act==='close')close();
@@ -306,4 +312,10 @@ try{items=new Map(JSON.parse(localStorage.getItem(KEY)||'[]').map(x=>[x.id,x]))}
 render();
 addEventListener('storage',e=>{if(e.key===KEY&&!form){try{items=new Map(JSON.parse(e.newValue||'[]').map(x=>[x.id,x]));render()}catch{}}});
 navigator.storage?.persist?.().catch(()=>{});
-if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+// When a newer version is live, reload into it, or offer to if something is being typed
+async function checkUpdate(tap){try{const t=await(await fetch('sw.js',{cache:'no-store'})).text(),v=Number(t.match(/dokkaebi-(\d+)/)?.[1]);if(!v)throw 0;
+  if(v>VERSION){if(sessionStorage.getItem('tried')===String(v)&&!tap)return;const load=()=>{sessionStorage.setItem('tried',v);location.reload()};
+   if(tap||set()&&!form&&!['customize','meds'].includes(view)&&!document.activeElement?.matches('input,textarea,select'))load();else toast('A new version is ready',load,'Reload')}
+  else if(tap)toast('You have the latest version')}catch{if(tap)toast('Couldn’t check. Are you online?')}}
+if('serviceWorker'in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
+checkUpdate();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});

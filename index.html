@@ -15,7 +15,7 @@
 /* Silver and black, with the red and blue of the Taegeukgi patch as accents */
 :root{color-scheme:dark;--bg:#101314;--ink:#eef2f2;--soft:#a3b0b2;--hero:#bec9ca;--heroink:#101314;--start:#f04a57;--full:#5c9cf2;--line:#2c3436;--field:#1b2022;--btn:#eef2f2;--on:#101314}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0}body{background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+html,body{margin:0;overflow-x:clip}body{background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 h1,h2,h3{font-family:Gabarito,Figtree,sans-serif;font-weight:600;line-height:1.08;margin:0}h2{font-size:27px}h3{font-size:18px;line-height:1.25}p{margin:0}
 .wrap{max-width:1040px;margin:auto;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
 button,input,select,textarea{font:inherit;color:inherit}button{min-height:44px;border:0;border-radius:12px;padding:9px 16px;background:var(--field);font-weight:600;cursor:pointer}
@@ -37,7 +37,7 @@ header.small{padding-bottom:14px}header.small #big{font-size:30px;margin:4px 0 0
 <main class="wrap" id="main"></main>
 <style>
 nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:center;gap:4px;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));z-index:5}
-nav button{flex:1;max-width:170px;background:none;padding-inline:4px;font-size:15px}nav.five button{flex:1 1 auto;font-size:14px;padding-inline:3px}nav button[aria-current=page]{background:var(--hero);color:var(--heroink)}
+nav button{flex:1;max-width:170px;background:none;padding-inline:4px;font-size:15px}nav.five button{flex:1 1 auto;font-size:14px;padding-inline:3px}nav button{position:relative;transition:color .2s}nav button[aria-current=page]{color:var(--heroink)}#pill{position:absolute;left:0;top:8px;height:44px;border-radius:12px;background:var(--hero);transition:transform .26s cubic-bezier(.2,.8,.2,1),width .26s cubic-bezier(.2,.8,.2,1),opacity .2s}
 .seg{display:flex;background:var(--field);border-radius:12px}.seg button{padding-inline:13px}.seg [aria-pressed=true]{background:var(--btn);color:var(--on)}
 .key{display:flex;flex-wrap:wrap;gap:6px 18px;margin:14px 0 6px;font-size:14px}.key i{display:inline-block;width:22px;height:10px;border-radius:5px;margin-right:7px}
 .row{display:block;width:100%;text-align:left;background:none;border-radius:0;padding:12px 0 0;font-weight:400}.row b{font-weight:600}.row .st{display:block;color:var(--soft);font-size:14px}

@@ -234,7 +234,20 @@ setup(){const s=set(),x=g=>items.get(MID[g])||{};return`<section class="sec" sty
  ${s?'':'<label for="u-mark" style="display:flex;gap:12px;align-items:center;margin-top:26px"><input id="u-mark" type="checkbox" checked style="width:22px;min-height:22px;flex:none">Add the starter markers and check-ins</label>'}
  <p id="serr" role="alert" style="margin-top:12px;font-weight:600"></p><div class="bar" style="margin-top:14px;justify-content:flex-start"><button class="go">${s?'Save':'Create my timeline'}</button>${s?'<button type="button" class="txt" data-act="view" data-v="plan">Cancel</button>':''}</div></form></section>`}
 };
-function render(){if(view==='finance'&&care()!=='diy')view='home';head();const s=set();$('nav').className=care()==='diy'?'five':'';$('nav').hidden=!s;$('main').innerHTML=s&&view!=='meds'?V[view]():V.setup();$('nav').innerHTML=[['home','Home'],['timeline','Timeline'],['plan','Plan'],['journal','Journal'],...(care()==='diy'?[['finance','Finance']]:[])].map(([v,l])=>`<button data-act="view" data-v="${v}" ${v===(view==='meds'?'plan':view)?'aria-current="page"':''}>${l}</button>`).join('')}
+// The tab buttons stay in place between screens, so the highlight can slide from one to the next
+let tabKey='';
+function tabs(s){const list=[['home','Home'],['timeline','Timeline'],['plan','Plan'],['journal','Journal'],...(s&&care()==='diy'?[['finance','Finance']]:[])],key=list.map(t=>t[0]).join(),nav=$('nav');
+ if(key!==tabKey){tabKey=key;nav.innerHTML='<i id="pill"></i>'+list.map(([v,l])=>`<button data-act="view" data-v="${v}">${l}</button>`).join('')}
+ const on=view==='meds'?'plan':view;nav.querySelectorAll('button').forEach(b=>b.dataset.v===on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));pill()}
+function pill(){const b=$('nav').querySelector('[aria-current]'),p=$('pill');if(!p)return;p.style.opacity=b?1:0;if(b&&b.offsetWidth){const first=!p.style.width;if(first)p.style.transition='none';p.style.width=b.offsetWidth+'px';p.style.transform='translateX('+b.offsetLeft+'px)';if(first){p.offsetWidth;p.style.transition=''}}}
+new ResizeObserver(pill).observe($('nav'));
+const ORDER=['home','timeline','plan','meds','journal','finance','customize'];
+function go(v){const from=view,head=document.querySelector('header'),h0=scrollY<8?head.offsetHeight:0;view=v;render();scrollTo(0,0);
+ if(from===view||matchMedia('(prefers-reduced-motion: reduce)').matches||!$('main').animate)return;
+ const dir=ORDER.indexOf(view)>ORDER.indexOf(from)?1:-1,ease='cubic-bezier(.2,.8,.2,1)';
+ $('main').animate([{opacity:0,transform:'translateX('+dir*28+'px)'},{opacity:1,transform:'none'}],{duration:260,easing:ease});
+ const h1=head.offsetHeight;if(h0&&h0!==h1)head.animate([{height:h0+'px',overflow:'hidden'},{height:h1+'px',overflow:'hidden'}],{duration:260,easing:ease})}
+function render(){if(view==='finance'&&care()!=='diy')view='home';head();const s=set();$('nav').className=care()==='diy'?'five':'';$('nav').hidden=!s;$('main').innerHTML=s&&view!=='meds'?V[view]():V.setup();tabs(s)}
 
 const F=(k,l,v,t='text',h='',x='')=>`<label for="f-${k}">${l}${h?` <small>${h}</small>`:''}${t==='area'?`<textarea id="f-${k}" ${x}>${esc(v)}</textarea>`:`<input id="f-${k}" type="${t}" value="${esc(v)}" ${t==='number'?'step="any" inputmode="decimal"':''} ${x}>`}</label>`;
 function open(kind,id,vals,what){const x=id?items.get(id):{};if(id&&!x)return;form={kind,id:id||''};const T={marker:'marker',plan:'plan item',entry:'entry',listing:'listing',cost:'cost'}[kind];let h=`<h2 id="dlgh">${kind==='restore'?'Use a transfer token':kind==='token'?'Create a transfer token':(id?'Edit ':'New ')+T}</h2>`;
@@ -275,7 +288,7 @@ document.addEventListener('submit',e=>{if(e.target.id==='setup'){e.preventDefaul
  if(e.target.id==='setf'){e.preventDefault();const s=set(),old=s.measures||[],used=new Set();const measures=$('s-meas').value.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const i=l.lastIndexOf(','),name=(i>0?l.slice(0,i):l).trim(),unit=i>0?l.slice(i+1).trim():'',o=old.find(m=>m.name.toLowerCase()===name.toLowerCase()&&!used.has(m.id)),id=o?.id||uid();used.add(id);return{id,name,unit}});const c=$('s-care').value;for(const x of of('plan')){const name=reword(x.name,c),note=reword(x.note,c);if(name!==x.name||note!==x.note)put({...x,name,note})}put({...s,care:c,pref:$('s-pref').value.trim(),name:$('s-name').value.trim()||'Dokkaebi',start:$('s-start').value,measures});render();toast('Changes saved')}});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const{act,v,id}=b.dataset;
  if(act!=='wipe')armed=false;
- if(act==='view'){view=v;render();scrollTo(0,0);if(view==='finance')liveRate()}
+ if(act==='view'){go(v);if(view==='finance')liveRate()}
  if(act==='rate')liveRate(true);
  if(act==='range'){range=+v;render()}
  if(act==='new')open(v);if(act==='edit')open(items.get(id).kind,id);if(act==='close')close();

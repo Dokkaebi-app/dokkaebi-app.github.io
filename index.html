@@ -25,7 +25,7 @@ input,select,textarea{width:100%;min-height:46px;border:1.5px solid var(--line);
 label{display:block;font-weight:600;margin-top:14px}label small,.soft{color:var(--soft);font-weight:400}small{font-size:14px}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}.sec{padding-block:26px}[hidden]{display:none!important}
 html[data-motion=off] *{animation:none!important;transition:none!important}
-</style></head><body>
+</style><link rel="stylesheet" href="magic.css"></head><body>
 <style>
 header{background:var(--hero);color:var(--heroink);padding-top:calc(24px + env(safe-area-inset-top,0px));padding-bottom:22px}
 header h1{font-size:20px;font-weight:500}#big{overflow-wrap:anywhere;font:600 clamp(46px,13vw,76px)/1 Gabarito,sans-serif;margin:14px 0 6px}#sub{font-size:17px;max-width:46ch}#appname{overflow-wrap:anywhere}#mark{font-size:13px;font-weight:500;line-height:1.3;margin-bottom:3px}
@@ -33,7 +33,7 @@ header h1{font-size:20px;font-weight:500}#big{overflow-wrap:anywhere;font:600 cl
 header.small{padding-bottom:14px}header.small #big{font-size:30px;margin:4px 0 0}header.small #sub{display:none}
 #way{position:relative;height:46px;margin:22px 0 2px;font-size:14px}#way i{position:absolute;top:8px;left:0;height:8px;border-radius:4px;background:var(--bg);width:100%}#way i.f{background:var(--start);min-width:8px}#way b{position:absolute;top:0;width:24px;height:24px;border-radius:50%;background:var(--ink);border:5px solid var(--bg);margin-left:-12px}#way span{position:absolute;top:28px;left:0}#way span+span{left:auto;right:0;font-weight:600}
 </style>
-<header><div class="wrap"><div class="bar" style="flex-wrap:nowrap"><div><div id="mark" hidden></div><h1 id="appname">Dokkaebi</h1></div><button id="cust" data-act="view" data-v="customize" hidden>Customize</button></div><div id="big">Welcome</div><p id="sub">Opening your saved timeline…</p><div id="way" hidden></div></div></header>
+<header><div id="scene" aria-hidden="true"></div><div class="wrap"><div class="bar" style="flex-wrap:nowrap"><div><div id="mark" hidden></div><h1 id="appname">Dokkaebi</h1></div><button id="cust" data-act="view" data-v="customize" hidden>Customize</button></div><div id="big">Welcome</div><p id="sub">Opening your saved timeline…</p><div id="way" hidden></div></div></header>
 <main class="wrap" id="main"></main>
 <style>
 nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:center;gap:4px;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));z-index:5}

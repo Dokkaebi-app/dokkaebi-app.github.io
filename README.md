@@ -36,4 +36,4 @@ Starter timings come from the [WPATH Standards of Care, version 8](https://pmc.n
 
 ## Credits
 
-Fonts: Figtree and Gabarito, under the SIL Open Font License (see `fonts/`).
+Fonts: Figtree, Gabarito, Baloo 2 and Nunito, under the SIL Open Font License (see `fonts/`).

@@ -30,6 +30,13 @@ python3 -m http.server
 
 Then open http://localhost:8000.
 
+## Releasing an update
+
+1. Raise `VERSION` in `app.js` and the number in `CACHE` in `sw.js`. They must match.
+2. Add an entry for that version at the top of `CHANGES` in `app.js`.
+
+People see every entry added since they last opened the app.
+
 ## Not medical advice
 
 Starter timings come from the [WPATH Standards of Care, version 8](https://pmc.ncbi.nlm.nih.gov/articles/PMC9553112/table/t0001). They are broad estimates, not goals. The app records what you take and doesn't suggest doses.

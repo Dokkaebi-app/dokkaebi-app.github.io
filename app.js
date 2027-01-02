@@ -1,6 +1,11 @@
 'use strict';
-// Raise this together with CACHE in sw.js on every update
-const VERSION=16;
+// Raise this together with CACHE in sw.js on every update, and add an entry to CHANGES
+const VERSION=17;
+// Change log, newest first. People see every entry newer than the version they last opened.
+const CHANGES=[
+ [17,['This change log. After an update, it shows everything added since you last opened the app.','You can read it again any time in Customize, next to the version number.']],
+ [16,['A “Dose taken” button on your medication cards. Tap it and the card counts down to your next dose instead of saying “Today” all day.','Undo, in case you tap it by accident.','Once you’ve logged a dose, a missed one shows as due until you log it or the next dose day comes.','“Last dose taken” in Plan, so you can add a dose you forgot to log.']]
+];
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const pad=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),today=()=>iso(new Date());
 const D=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
@@ -280,7 +285,7 @@ customize(){const s=set();return`<section class="sec"><h2>Customize</h2><form id
  <section class="sec"><h3>Starter markers</h3><p class="soft">Adds back any you removed. Your edited ones stay as they are.</p><div class="bar" style="justify-content:flex-start;margin-top:10px"><button data-act="starter" data-v="e">Restore starter markers</button></div></section>
  <section class="sec"><h3>Move or back up</h3><p class="soft">Create a token here, then paste it into the app on your other device. It’s a copy, so later changes don’t sync. You can also keep it as a backup.</p><div class="bar" style="justify-content:flex-start;margin-top:10px"><button class="go" data-act="new" data-v="token">Create a token</button><button data-act="new" data-v="restore">Use a token</button></div><p class="soft" style="margin-top:14px"><small>Clearing this browser’s data erases your timeline, so make a backup now and then.${set().backupAt?' Last backup '+nice(set().backupAt)+'.':''}</small></p></section>
  <section class="sec"><h3>Privacy</h3><p class="soft" style="max-width:62ch">There are no accounts, trackers or ads. What you enter stays in this browser on this device, and nobody running this site can see it. It isn’t encrypted here, so anyone who can open this browser can read it. GitHub hosts the page and can see that your device visited. Opening Finance asks Coinbase, or CoinGecko if that fails, for the bitcoin price. It sends only your currency code, though they can also see that your device asked.</p>${iosNote()}</section>
- <section class="sec"><h3>Version ${VERSION}</h3><p class="soft">Updates load when you open the app. If something looks out of date, check here.</p><div class="bar" style="justify-content:flex-start;margin-top:10px"><button data-act="update">Check for updates</button></div></section>
+ <section class="sec"><h3>Version ${VERSION}</h3><p class="soft">Updates load when you open the app. If something looks out of date, check here.</p><div class="bar" style="justify-content:flex-start;margin-top:10px"><button data-act="update">Check for updates</button><button data-act="news">What’s new</button></div></section>
  <section class="sec"><button class="txt" data-act="wipe">${armed?'Tap again to erase everything for good':'Erase everything'}</button></section>`},
 setup(){const s=set(),x=g=>items.get(MID[g])||{};return`<section class="sec" style="max-width:540px"><form id="setup"><h2>${s?'What you take now':'Set up your timeline'}</h2>${s?'':'<p style="margin-top:8px">Already use this on another device? <button type="button" class="txt" data-act="new" data-v="restore">Paste a transfer token</button></p>'+iosNote()}
  ${s?'':`<label for="u-pref">Preferred name <small>What the app calls you. Optional.</small><input id="u-pref" maxlength="40" autocomplete="off"></label><p id="careh" style="font-weight:600;margin-top:20px">How are you managing your hormones?</p><div class="pick" role="radiogroup" aria-labelledby="careh"><label for="c-doc"><input type="radio" name="care" id="c-doc" value="doc" required>With a doctor or clinic</label><label for="c-diy"><input type="radio" name="care" id="c-diy" value="diy">DIY</label></div><p id="nowh" style="font-weight:600;margin-top:20px">Where are you now?</p><div class="pick" role="radiogroup" aria-labelledby="nowh"><label for="n-y"><input type="radio" name="now" id="n-y" value="y" checked>I’m taking hormones now</label><label for="n-n"><input type="radio" name="now" id="n-n" value="n">I haven’t started yet</label></div>`}
@@ -348,7 +353,7 @@ document.addEventListener('submit',e=>{if(e.target.id==='setup'){e.preventDefaul
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const{act,v,id}=b.dataset;
  if(act!=='wipe')armed=false;
  if(act==='view'){go(v);if(view==='finance')liveRate()}
- if(act==='update')checkUpdate(true);
+ if(act==='update')checkUpdate(true);if(act==='news')news(0);if(act==='newsok'){markSeen();$('news').close()}
  if(act==='rate')liveRate(true);
  if(act==='range'){range=+v;render()}
  if(act==='new')open(v);if(act==='edit')open(items.get(id).kind,id);if(act==='close')close();
@@ -372,5 +377,13 @@ async function checkUpdate(tap){try{const t=await(await fetch('sw.js',{cache:'no
    if(tap||set()&&!form&&!['customize','meds'].includes(view)&&!document.activeElement?.matches('input,textarea,select'))load();else toast('A new version is ready',load,'Reload')}
   else if(tap)toast('You have the latest version')}catch{if(tap)toast('Couldn’t check. Are you online?')}}
 if('serviceWorker'in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
-checkUpdate();let drawn=today();const newDay=()=>{if(today()!==drawn&&!form&&!['customize','meds'].includes(view)&&set()&&!document.activeElement?.matches('input,textarea,select')){drawn=today();render()}};
+checkUpdate();// What's new. The last version opened is kept on this device only, so it isn't part of transfer tokens.
+const SEEN='dokkaebi-seen',markSeen=()=>{try{localStorage.setItem(SEEN,VERSION)}catch{}};
+function news(after){const list=CHANGES.filter(c=>c[0]>after&&c[0]<=VERSION);if(!list.length)return;const d=$('news');
+ d.innerHTML=`<h2 id="newsh" tabindex="-1" autofocus ${logic()?'data-ko="새 소식"':''}>What’s new</h2>${list.map(([v,a])=>`<section><h3>Version ${v}</h3><ul>${a.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></section>`).join('')}<div class="bar"><button class="go" data-act="newsok">Got it</button></div>`;
+ if(!d.open)d.showModal();d.scrollTop=0}
+$('news').addEventListener('close',markSeen);
+// New people start up to date. Anyone from before the change log existed (no saved version) sees it from version 16.
+if(!set())markSeen();else{let last=15;try{last=Number(localStorage.getItem(SEEN))||15}catch{last=VERSION}if(last<VERSION)news(last)}
+let drawn=today();const newDay=()=>{if(today()!==drawn&&!form&&!['customize','meds'].includes(view)&&set()&&!document.activeElement?.matches('input,textarea,select')){drawn=today();render()}};
 setInterval(newDay,6e4);document.addEventListener('visibilitychange',()=>{if(!document.hidden){newDay();checkUpdate()}});

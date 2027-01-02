@@ -43,3 +43,5 @@ html[data-look=magic][data-view=customize]{--sky:#d5c3f5;--sky2:#e4d8fa;--hill:#
 .supply{display:flex;align-items:center;gap:18px}.supply>div{flex:1}
 html[data-look=magic] :is(.line,.row){font-weight:600}html[data-look=magic] :is(.line,.row) b{font-weight:800}
 html[data-look=magic] .line b{position:relative;padding-left:26px}html[data-look=magic] .line b::before{position:absolute;left:0;top:3px;margin:0}
+[data-look=magic] .dose:not(.on) .take{box-shadow:0 4px 0 #4b2a7b}[data-look=magic] .dose.on .take{box-shadow:0 4px 0 #c9b4ee}[data-look=magic] .take:active{transform:translateY(3px);box-shadow:none!important}
+[data-look=logic] .hit+:is(.hit,.dose){margin-top:18px}[data-look=magic] .dose+.dose{margin-top:16px}
